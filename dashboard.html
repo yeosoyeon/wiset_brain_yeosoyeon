@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 의료 진단 대시보드 — MedEdu AI</title>
+  <meta name="description" content="AI 기반 Brain MRI 영상 분석 및 진단 지원 대시보드. 실시간 KPI 모니터링, 영상 뷰어, 분석 통계.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <!-- Background animated blobs -->
+  <div class="bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="header" id="header">
+    <div class="header-inner">
+      <a href="index.html" class="logo" id="logo-link">
+        <span class="logo-icon">🩺</span>
+        <span class="logo-text">MedEdu <span class="logo-ai">AI</span></span>
+      </a>
+      <nav class="nav">
+        <a href="index.html" class="nav-btn" id="nav-search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="nav-label">검색</span>
+        </a>
+        <a href="dashboard.html" class="nav-btn active" id="nav-dashboard">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span class="nav-label">대시보드</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Dashboard -->
+  <main class="dashboard">
+    <!-- Title -->
+    <h1 class="dash-title fade-in">
+      AI 진단 대시보드
+      <span class="dash-live"><span class="dash-live-dot"></span>LIVE</span>
+    </h1>
+    <p class="dash-subtitle fade-in fade-in-d1">Brain MRI 영상 분석 · 실시간 AI 추론 · KPI 모니터링</p>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card success fade-in fade-in-d1" id="kpi-uptime">
+        <div class="kpi-header">
+          <span class="kpi-label">시스템 가동률</span>
+          <span class="kpi-icon">🟢</span>
+        </div>
+        <div class="kpi-value" id="kpi-uptime-val">99.97%</div>
+        <div class="kpi-change up">▲ 0.02% vs 어제</div>
+      </div>
+      <div class="kpi-card primary fade-in fade-in-d2" id="kpi-analyzed">
+        <div class="kpi-header">
+          <span class="kpi-label">금일 분석 건수</span>
+          <span class="kpi-icon">📊</span>
+        </div>
+        <div class="kpi-value" id="kpi-analyzed-val">0</div>
+        <div class="kpi-change up">실시간 업데이트</div>
+      </div>
+      <div class="kpi-card warning fade-in fade-in-d3" id="kpi-f1">
+        <div class="kpi-header">
+          <span class="kpi-label">진단 정확도 (F1)</span>
+          <span class="kpi-icon">🎯</span>
+        </div>
+        <div class="kpi-value" id="kpi-f1-val">0.94</div>
+        <div class="kpi-change up">▲ 목표 0.93 달성</div>
+      </div>
+      <div class="kpi-card danger fade-in fade-in-d4" id="kpi-time">
+        <div class="kpi-header">
+          <span class="kpi-label">평균 판독 시간</span>
+          <span class="kpi-icon">⏱️</span>
+        </div>
+        <div class="kpi-value" id="kpi-time-val">5.2<span style="font-size:16px;font-weight:500;color:var(--text-muted)">분</span></div>
+        <div class="kpi-change up">▼ 48% 단축 (목표 6분)</div>
+      </div>
+    </div>
+
+    <!-- Main Content: MRI Viewer + Side Panel -->
+    <div class="main-grid">
+      <!-- MRI Viewer -->
+      <div class="glass-card fade-in fade-in-d4">
+        <div class="card-header">
+          <span class="card-title">🧠 MRI 영상 뷰어</span>
+          <div style="display:flex;gap:8px;">
+            <button class="mri-btn" id="btn-toggle-heatmap" title="히트맵 토글">🔥</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="mri-viewer-wrap">
+            <div class="mri-canvas-container" id="mri-container">
+              <img id="mri-image" alt="Brain MRI" src="">
+              <canvas id="heatmap-canvas"></canvas>
+              <div class="mri-overlay-badge analyzing" id="mri-badge">대기중</div>
+            </div>
+            <div class="mri-sliders">
+              <div class="slider-group">
+                <div class="slider-label">밝기</div>
+                <input type="range" id="slider-brightness" min="50" max="200" value="100">
+              </div>
+              <div class="slider-group">
+                <div class="slider-label">대비</div>
+                <input type="range" id="slider-contrast" min="50" max="200" value="100">
+              </div>
+            </div>
+            <div class="mri-controls">
+              <button class="mri-btn" id="btn-prev" title="이전 영상">◀</button>
+              <span class="mri-nav-info" id="mri-nav-info">— / —</span>
+              <button class="mri-btn" id="btn-next" title="다음 영상">▶</button>
+              <button class="mri-action-btn" id="btn-analyze">🔬 AI 분석 시작</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Sidebar -->
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <!-- AI Result -->
+        <div class="glass-card fade-in fade-in-d5" id="ai-result-card">
+          <div class="card-header">
+            <span class="card-title">🤖 AI 분석 결과</span>
+          </div>
+          <div class="ai-result">
+            <div class="ai-classification" id="ai-class-box">
+              <div class="ai-class-icon" id="ai-class-icon">⏳</div>
+              <div class="ai-class-text">
+                <div class="ai-class-title" id="ai-class-title">분석 대기</div>
+                <div class="ai-class-sub" id="ai-class-sub">영상을 선택하고 분석을 시작하세요</div>
+              </div>
+            </div>
+            <div class="ai-result-label">신뢰도</div>
+            <div class="confidence-bars">
+              <div class="conf-row">
+                <span class="conf-label">Normal</span>
+                <div class="conf-bar-bg"><div class="conf-bar-fill normal" id="conf-normal" style="width:0%"></div></div>
+                <span class="conf-value" id="conf-normal-val">—</span>
+              </div>
+              <div class="conf-row">
+                <span class="conf-label">Abnormal</span>
+                <div class="conf-bar-bg"><div class="conf-bar-fill abnormal" id="conf-abnormal" style="width:0%"></div></div>
+                <span class="conf-value" id="conf-abnormal-val">—</span>
+              </div>
+            </div>
+            <div class="inference-info" id="inference-info">
+              <div class="inference-chip">모델 <span>ResNet-50</span></div>
+              <div class="inference-chip">추론시간 <span id="inference-time">—</span></div>
+              <div class="inference-chip">입력 <span>224×224</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Patient Info -->
+        <div class="glass-card fade-in fade-in-d6" id="patient-card">
+          <div class="card-header">
+            <span class="card-title">👤 환자 정보</span>
+          </div>
+          <div class="card-body">
+            <div class="patient-info" id="patient-info">
+              <div class="patient-row"><span class="patient-key">환자 ID</span><span class="patient-val" id="pt-id">—</span></div>
+              <div class="patient-row"><span class="patient-key">이름</span><span class="patient-val" id="pt-name">가명 처리</span></div>
+              <div class="patient-row"><span class="patient-key">나이 / 성별</span><span class="patient-val" id="pt-age">—</span></div>
+              <div class="patient-row"><span class="patient-key">촬영일</span><span class="patient-val" id="pt-date">—</span></div>
+              <div class="patient-row"><span class="patient-key">장비</span><span class="patient-val" id="pt-device">—</span></div>
+              <div class="patient-row"><span class="patient-key">주요 소견</span><span class="patient-val" id="pt-note">—</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-grid">
+      <div class="glass-card fade-in fade-in-d5">
+        <div class="card-header"><span class="card-title">📈 일별 분석 추이</span></div>
+        <div class="card-body">
+          <div class="chart-canvas-wrap"><canvas id="chart-daily" width="500" height="260"></canvas></div>
+        </div>
+      </div>
+      <div class="glass-card fade-in fade-in-d6">
+        <div class="card-header"><span class="card-title">🥧 분류 분포</span></div>
+        <div class="card-body">
+          <div class="chart-canvas-wrap"><canvas id="chart-donut" width="280" height="260"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent History -->
+    <div class="glass-card fade-in fade-in-d6">
+      <div class="card-header"><span class="card-title">📋 최근 분석 이력</span></div>
+      <div class="card-body" style="padding:0;">
+        <div style="overflow-x:auto;">
+          <table class="history-table" id="history-table">
+            <thead>
+              <tr>
+                <th>시간</th>
+                <th>영상 ID</th>
+                <th>분류</th>
+                <th>신뢰도</th>
+                <th>추론시간</th>
+                <th>환자</th>
+              </tr>
+            </thead>
+            <tbody id="history-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>⚕️ 본 시스템은 의료진의 진단을 보조하기 위한 AI 기반 분석 도구입니다.</p>
+    <p class="footer-sub">Brain MRI AI Diagnostic System · MedEdu AI Platform</p>
+  </footer>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>
